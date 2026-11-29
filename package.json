@@ -1,0 +1,6 @@
+{
+  "name": "loyaltybox-structured",
+  "private": true,
+  "scripts": { "test": "node tests/flow.test.js" },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}
