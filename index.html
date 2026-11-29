@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoyaltyBox | Smart Product Box Loyalty & QR Rewards Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QRious Lightweight QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070B16',
+              900: '#0B1021',
+              800: '#131B36',
+              700: '#1C274C',
+              600: '#283668',
+            },
+            royal: {
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-navy-900 text-slate-100 min-h-screen flex flex-col selection:bg-royal-600 selection:text-white">
+
+  <!-- GLOBAL TOP BAR (Role Switcher, Quick View Navigator & Demo Reset) -->
+  <header id="global-navbar" class="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-royal-600 to-gold-500 flex items-center justify-center shadow-lg shadow-royal-600/25">
+            <i data-lucide="package-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-lg tracking-tight text-white">Loyalty<span class="text-gold-400">Box</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal-600/30 text-royal-400 border border-royal-500/30">Factory Edition</span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Verified Box QR Rewards & Anti-Fraud</p>
+          </div>
+        </div>
+
+        <!-- Center Quick Portal Switcher Pills -->
+        <div class="hidden md:flex items-center bg-navy-800/90 p-1 rounded-xl border border-white/10">
+          <button onclick="switchPortalMode('public')" id="mode-btn-public" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i> Public / QR Portal
+          </button>
+          <button onclick="switchPortalMode('customer')" id="mode-btn-customer" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Customer Portal
+          </button>
+          <button onclick="switchPortalMode('admin')" id="mode-btn-admin" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Factory Admin
+          </button>
+        </div>
+
+        <!-- Right Controls: Active User Coin Pill + Docs + Reset -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Customer Coin Pill (visible when logged in as customer) -->
+          <div id="header-coin-pill" onclick="navigateTo('customer-wallet')" class="hidden cursor-pointer items-center gap-2 px-3 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/30 hover:bg-gold-500/25 transition">
+            <i data-lucide="coins" class="w-4 h-4 text-gold-400"></i>
+            <span id="header-coin-balance" class="font-mono font-bold text-sm text-gold-400">0</span>
+            <span class="text-xs text-gold-200/80 hidden sm:inline">Coins</span>
+          </div>
+
+          <!-- Architecture / Assignment Docs Drawer Button -->
+          <button onclick="openDocsModal()" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition" title="View System Architecture & Anti-Fraud Design">
+            <i data-lucide="file-code-2" class="w-4 h-4 text-royal-400"></i>
+            <span class="hidden lg:inline">System Docs</span>
+          </button>
+
+          <!-- Logout (shown only when a customer / admin is signed in) -->
+          <button id="header-logout-btn" class="hidden px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 items-center gap-1.5 transition" title="Sign out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5 text-gold-400"></i>
+            <span id="header-logout-label">Logout</span>
+          </button>
+
+          <!-- Reset Demo Data Button -->
+          <button onclick="confirmResetDemo()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs font-medium text-rose-300 flex items-center gap-1.5 transition" title="Reset Demo Data to Initial Factory State">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Reset Demo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Portal Switcher Strip -->
+      <div class="flex md:hidden items-center justify-center gap-1 pb-2.5">
+        <button onclick="switchPortalMode('public')" id="mob-mode-public" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition">Home / QR</button>
+        <button onclick="switchPortalMode('customer')" id="mob-mode-customer" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition">Customer</button>
+        <button onclick="switchPortalMode('admin')" id="mob-mode-admin" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition">Admin</button>
+      </div>
+    </div>
+
+    <!-- SECONDARY SUB-NAVIGATION BAR (Dynamically displays views for the active Portal) -->
+    <div id="sub-navbar" class="border-t border-white/5 bg-navy-900/95 overflow-x-auto">
+      <div id="sub-nav-links" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 py-2 text-xs whitespace-nowrap">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main id="app-root" class="flex-1 w-full">
+    <!-- Views are rendered cleanly into this container -->
+  </main>
+
+  <!-- MODAL OVERLAY (For QR Preview, Customer Details, Product/Reward Forms, System Docs, Confirmations) -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="w-full max-w-2xl rounded-2xl shadow-2xl border overflow-hidden transform transition-all my-8">
+      <!-- Modal content injected via JS -->
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="app-footer" class="border-t border-white/10 bg-navy-950 text-slate-400 text-xs py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white">Loyalty<span class="text-gold-400">Box</span></span>
+        <span>&bull; Factory Product Box Serialization &amp; Customer Rewards Engine</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="navigateTo('home')" class="hover:text-white transition">Home</button>
+        <button onclick="navigateTo('customer-scan')" class="hover:text-gold-400 transition text-gold-400/90 font-medium">QR Scan Portal</button>
+        <button onclick="switchPortalMode('customer')" class="hover:text-white transition">Customer Portal</button>
+        <button onclick="switchPortalMode('admin')" class="hover:text-white transition">Factory Admin Login</button>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/customer.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
