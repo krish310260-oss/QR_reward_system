@@ -275,23 +275,7 @@ function renderNavigation() {
     logoutBtn.classList.add('hidden'); logoutBtn.classList.remove('flex');
   }
 
-  // Sub-navigation for the active portal
-  const subNav = document.getElementById('sub-nav-links');
-  subNav.innerHTML = getNavItems(activeGroup).map(item => {
-    const active = item.id === v;
-    return `
-      <button onclick="navigateTo('${item.id}')"
-        class="px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition ${
-          active
-            ? 'bg-gold-500 text-navy-950 font-bold shadow-sm'
-            : 'text-slate-300 hover:text-white hover:bg-white/10'
-        }">
-        <span class="text-[10px] px-1.5 py-0.2 rounded ${active ? 'bg-navy-950/20 text-navy-950' : 'bg-white/10 text-slate-400'}">${item.num}</span>
-        <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
-        <span>${item.label}</span>
-      </button>
-    `;
-  }).join('');
+
 }
 
 /*************************************************************************
